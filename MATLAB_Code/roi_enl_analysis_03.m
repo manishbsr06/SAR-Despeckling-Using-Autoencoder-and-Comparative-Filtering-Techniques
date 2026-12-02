@@ -9,8 +9,8 @@ T = readtable(cfg.manifestFile, 'FileType', 'text', 'Delimiter', ',');
 splits = string(T{:, 1});
 train = T(splits == "train", :);
 
-A = imread(char(train.NoisyPath{1})); 
-B = imread(char(train.ReferencePath{1}));
+A = imread(char(train.NoisyPath{250})); 
+B = imread(char(train.ReferencePath{250}));
 
 figure('Name','Select homogeneous ROI on noisy image');
 imshow(A,[]); title('Draw a homogeneous region; double-click to confirm');
