@@ -18,6 +18,7 @@ net = S.net;
 T = readtable(cfg.manifestFile, 'FileType', 'text', 'Delimiter', ',');
 splits = string(T{:, 1});
 va = T(splits == "validation", :);
+tr = T(splits == "train", :);
 
 methods = {'Noisy', 'Lee', 'Kuan', 'Frost', 'Median', 'CNN'};
 rows = height(va) * numel(methods);
@@ -87,6 +88,31 @@ Summary = table(string(methods(:)), meanM, stdM, meanP, stdP, meanS, stdS, ...
     'VariableNames', {'Method','MeanMSE','StdMSE','MeanPSNR_dB','StdPSNR_dB','MeanSSIM','StdSSIM'});
 writetable(Summary, fullfile(cfg.comparisonDir, 'method_summary.csv'));
 disp(Summary);
+
+% Sample #250 visual comparison from train split
+X250_raw = imread(char(tr{250, 3}));
+Y250_raw = imread(char(tr{250, 4}));
+if ndims(X250_raw) == 3, X250_raw = rgb2gray(X250_raw); end
+if ndims(Y250_raw) == 3, Y250_raw = rgb2gray(Y250_raw); end
+
+X250 = im2double(X250_raw);
+Y250 = im2double(Y250_raw);
+
+P250 = predict(net, reshape(single(X250), 512, 512, 1, 1));
+if isa(P250, 'dlarray')
+    P250 = extractdata(P250);
+end
+P250 = min(max(double(squeeze(gather(P250))), 0), 1);
+
+imgs250 = {X250, leeLocal(X250,7), kuanLocal(X250,7), ...
+    frostLocal(X250,7,2), medfilt2(X250,[3 3],'symmetric'), P250, Y250};
+titles250 = {'Noisy (#250)','Lee','Kuan','Frost','Median','CNN','Reference'};
+
+figure('Name','Comparison - Sample #250'); tiledlayout(2,4);
+for k = 1:numel(imgs250)
+    nexttile; imshow(imgs250{k},[]); title(titles250{k});
+end
+saveas(gcf, fullfile(cfg.comparisonDir, 'comparison_sample_250.png'));
 
 function F = leeLocal(I,w)
     h = ones(w,w)/(w*w); mu = imfilter(I,h,'symmetric');
