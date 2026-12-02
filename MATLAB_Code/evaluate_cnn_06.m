@@ -12,6 +12,7 @@ net = S.net;
 T = readtable(cfg.manifestFile, 'FileType', 'text', 'Delimiter', ',');
 splits = string(T{:, 1});
 va = T(splits == "validation", :);
+tr = T(splits == "train", :);
 
 outDir = fullfile(cfg.cnnDir, 'Predictions');
 if ~exist(outDir,'dir'), mkdir(outDir); end
@@ -57,10 +58,24 @@ for k = 1:n
     fileName(k) = fNameStr;
 
     if k == 1
-        figure('Name', 'CNN validation result'); tiledlayout(1, 3);
-        nexttile; imshow(X, []); title('Noisy input');
-        nexttile; imshow(Y, []); title('Reference');
-        nexttile; imshow(P, []); title('CNN output');
+        X250_raw = imread(char(tr{250, 3}));
+        Y250_raw = imread(char(tr{250, 4}));
+        if ndims(X250_raw) == 3, X250_raw = rgb2gray(X250_raw); end
+        if ndims(Y250_raw) == 3, Y250_raw = rgb2gray(Y250_raw); end
+
+        X250 = single(X250_raw) / 255;
+        Y250 = single(Y250_raw) / 255;
+        P250 = predict(net, reshape(X250, 512, 512, 1, 1));
+        if isa(P250, 'dlarray')
+            P250 = extractdata(P250);
+        end
+        P250 = squeeze(gather(P250));
+        P250 = min(max(P250, 0), 1);
+
+        figure('Name', 'CNN result - Sample #250'); tiledlayout(1, 3);
+        nexttile; imshow(X250, []); title('Noisy input (#250)');
+        nexttile; imshow(Y250, []); title('Reference (#250)');
+        nexttile; imshow(P250, []); title('CNN output (#250)');
         saveas(gcf, fullfile(cfg.cnnDir, 'cnn_first_validation_example.png'));
     end
 
