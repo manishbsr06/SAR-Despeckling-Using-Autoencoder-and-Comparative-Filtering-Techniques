@@ -74,7 +74,7 @@ writetable(T,cfg.manifestFile);
 save(fullfile(cfg.resultsRoot,'dataset_manifest.mat'),'T');
 
 % Display one matched example.
-A = imread(trainNoisyPaths{1}); B = imread(trainGTPaths{1});
+A = imread(trainNoisyPaths{250}); B = imread(trainGTPaths{250});
 if size(A, 3) == 3, A = rgb2gray(A); end
 if size(B, 3) == 3, B = rgb2gray(B); end
 
