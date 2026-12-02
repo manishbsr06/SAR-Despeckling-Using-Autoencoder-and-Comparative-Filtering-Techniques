@@ -54,9 +54,10 @@ S = table(fileName, noisyMean, noisyVar, noisyStd, noisyMin, noisyMax, ...
 writetable(S, fullfile(cfg.statsDir, 'training_patch_statistics.csv'));
 
 % Plot sample histograms using the first training pair safely
-firstIdx = find(trainIdx, 1);
-A_path = char(noisyPaths(firstIdx));
-B_path = char(refPaths(firstIdx));
+trainIndices = find(trainIdx);
+sampleIdx = trainIndices(250);
+A_path = char(noisyPaths(sampleIdx));
+B_path = char(refPaths(sampleIdx));
 
 A_raw = imread(A_path);
 B_raw = imread(B_path);
