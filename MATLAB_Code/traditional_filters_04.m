@@ -12,8 +12,8 @@ splits = string(T{:, 1});
 val = T(splits == "validation", :);
 
 % First run one validation example for visual inspection.
-idx = 1; 
-A_raw = imread(char(val{idx, 3}));
+train = T(splits == "train", :);
+A_raw = imread(char(train{250, 3}));
 if size(A_raw, 3) == 3, A_raw = rgb2gray(A_raw); end % Safety check for 2D
 A = im2double(A_raw);
 
